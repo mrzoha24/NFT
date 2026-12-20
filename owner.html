@@ -52,6 +52,34 @@ input:focus{border-color:var(--acc);outline:none}
 .meta b{color:var(--text);font-weight:600}
 .empty{text-align:center;color:var(--mut);padding:40px 10px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.tabs{display:flex;gap:8px;margin:2px 0 14px}
+.tabs button{flex:1;padding:10px 2px;border-radius:12px;font-weight:700;font-size:12.5px;color:var(--mut);background:rgba(255,255,255,.65);border:1px solid rgba(31,143,95,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs button.on{color:#fff;background:var(--acc);border-color:var(--acc)}
+.pad{padding:16px;margin-bottom:12px}
+.pad h3{font-size:16px;margin-bottom:10px}
+textarea,select{width:100%;padding:12px 14px;border-radius:13px;border:1px solid rgba(31,143,95,.22);background:rgba(255,255,255,.85);margin-bottom:10px;font:inherit;color:inherit}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,select:focus{border-color:var(--acc);outline:none}
+.msg{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.5;min-height:18px}
+.srow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.srow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.srow select{width:auto;max-width:112px;margin:0;padding:8px 8px;font-size:12px}
+.rm{font-size:12px;font-weight:700;color:#b42318;padding:8px 10px;border-radius:10px;border:1px solid rgba(180,35,24,.25);background:rgba(255,255,255,.7)}
+.rm.sure{background:#b42318;color:#fff}
+.more{margin-top:10px}
+.so{margin-top:6px;font-size:13px;color:var(--mut);text-align:center;width:100%;padding:10px}
+
+.srow.wrap{flex-wrap:wrap}
+.tag{font-size:11px;padding:4px 9px;border-radius:20px;background:rgba(31,143,95,.12);color:var(--acc);font-weight:700}
+.sub2{flex-basis:100%;font-size:12px;color:var(--mut)}
+.acts2{display:flex;gap:8px;flex-basis:100%;justify-content:flex-end}
+.sold,.rs{font-size:12px;font-weight:700;color:var(--acc);padding:8px 12px;border-radius:10px;border:1px solid rgba(31,143,95,.3);background:rgba(255,255,255,.7)}
+.sold.sure{background:var(--acc);color:#fff}
+.lbl{display:block;font-size:12px;color:var(--mut);margin:2px 2px 5px}
+.pair{display:flex;gap:8px;margin-bottom:10px}
+.pair button{flex:1;padding:11px;border-radius:12px;font-weight:700;font-size:13px;color:var(--acc);border:1px solid rgba(31,143,95,.3);background:rgba(255,255,255,.7)}
+#tc{font-style:normal;margin-left:3px;color:#b42318}
 </style>
 </head>
 <body>
@@ -67,25 +95,99 @@ input:focus{border-color:var(--acc);outline:none}
     <p>Open this page from the Owner option in your Profile inside Telegram.</p>
   </section>
 
-  <section id="dash" hidden>
-    <div class="stats">
-      <div class="glass stat"><b id="s1">0</b><span>Total users</span></div>
-      <div class="glass stat"><b id="s2">0</b><span>New today</span></div>
-      <div class="glass stat"><b id="s3">0</b><span>New this week</span></div>
-      <div class="glass stat"><b id="s4">0</b><span>Shared phone</span></div>
+  <section id="mainBox" hidden>
+    <div class="tabs"><button id="t1" class="on">Users</button><button id="t2">Shop</button><button id="t3">Removed<i id="tc"></i></button><button id="t4">Settings</button></div>
+
+    <div id="authBox" class="glass pad" hidden>
+      <h3>Sign in to manage</h3>
+      <input id="em" type="email" placeholder="Email" autocomplete="username">
+      <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="btn" id="signIn">Sign in</button>
+      <div class="msg" id="authErr"></div>
     </div>
-    <div class="chips" id="cc"></div>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Search name, username, country">
-      <button class="btn" id="csv">Download CSV</button>
+
+    <div id="usersTab">
+      <div class="stats">
+        <div class="glass stat"><b id="s1">0</b><span>Total users</span></div>
+        <div class="glass stat"><b id="s2">0</b><span>New today</span></div>
+        <div class="glass stat"><b id="s3">0</b><span>New this week</span></div>
+        <div class="glass stat"><b id="s4">0</b><span>Shared phone</span></div>
+        <div class="glass stat"><b id="s5">0</b><span>Shop names</span></div>
+        <div class="glass stat"><b id="s6">0</b><span>Series</span></div>
+      </div>
+      <div class="chips" id="cc"></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Search name, username, country">
+        <button class="btn" id="csv">Download CSV</button>
+      </div>
+      <div class="note">Phone numbers are kept private. You can see them in the Firebase console under Realtime Database, in the phones section.</div>
+      <div id="list"></div>
     </div>
-    <div class="note">Phone numbers are kept private. You can see them in the Firebase console under Realtime Database, in the phones section.</div>
-    <div id="list"></div>
+
+    <div id="shopTab" hidden>
+      <div class="glass pad" id="impBox" hidden>
+        <h3>Start the shop list</h3>
+        <button class="btn" id="impBtn">Import names from usernames.json</button>
+        <div class="msg" id="impMsg"></div>
+      </div>
+      <div class="glass pad">
+        <h3>Add usernames</h3>
+        <textarea id="addNames" placeholder="Type or paste usernames"></textarea>
+        <select id="addSeries"></select>
+        <input id="newSeries" placeholder="New series name" hidden>
+        <button class="btn" id="addBtn">Add</button>
+        <div class="msg" id="addMsg"></div>
+      </div>
+      <div class="glass pad">
+        <h3>Shop list <span id="cnt" style="color:var(--mut);font-weight:500"></span></h3>
+        <div class="tools"><input id="sq" type="search" placeholder="Search"><select id="fSeries" style="width:auto;max-width:130px;margin:0"></select></div>
+        <div class="msg" id="shopMsg"></div>
+        <div id="shopList"></div>
+        <button class="btn more" id="more" hidden>Show more</button>
+      </div>
+      <div class="pair"><button id="bkCopy">Copy backup</button><button id="bkDown">Download backup</button></div>
+    </div>
+
+    <div id="trashTab" hidden>
+      <div class="glass pad">
+        <h3>Removed names <span id="trCnt" style="color:var(--mut);font-weight:500"></span></h3>
+        <div class="msg" id="trMsg"></div>
+        <div id="trList"></div>
+      </div>
+    </div>
+
+    <div id="setTab" hidden>
+      <div class="glass pad">
+        <h3>Landing card</h3>
+        <label class="lbl">Badge</label><input id="sBadge" placeholder="Premium NFT collection">
+        <label class="lbl">Title</label><input id="sTitle" placeholder="Rare Telegram usernames, picked to be remembered">
+        <label class="lbl">Text</label><textarea id="sText" placeholder="Short, sharp five-letter names that are yours to own. Find the one that fits you, save it, and buy it on Fragment."></textarea>
+        <label class="lbl">Names on the card (up to 4, separated by a space)</label><input id="sHero" placeholder="relbo cryptopay24 gignow monalisaeye">
+      </div>
+      <div class="glass pad">
+        <h3>Contact</h3>
+        <label class="lbl">Contact username shown to buyers</label><input id="sAdmin" placeholder="Zoha742">
+      </div>
+      <div class="glass pad">
+        <h3>Announcement</h3>
+        <textarea id="sNotice" placeholder="Shown at the top of Home. Leave empty to show nothing."></textarea>
+      </div>
+      <div class="glass pad">
+        <h3>Shop status</h3>
+        <select id="sOpen"><option value="open">Open</option><option value="closed">Closed</option></select>
+        <textarea id="sClose" placeholder="Message shown when the shop is closed"></textarea>
+      </div>
+      <button class="btn" id="sSave">Save settings</button>
+      <div class="msg" id="sMsg"></div>
+    </div>
+
+    <button class="so" id="signOut" hidden>Sign out</button>
   </section>
 </div>
 
 <script>
 const FB = "https://nft-app-c366e-default-rtdb.firebaseio.com";
+const CONFIG = { apiKey: "AIzaSyBHbRB8vCqoTRWdHft1qglmjVZyprXC7n8", authDomain: "nft-app-c366e.firebaseapp.com", databaseURL: FB, projectId: "nft-app-c366e", storageBucket: "nft-app-c366e.firebasestorage.app", messagingSenderId: "851519486431", appId: "1:851519486431:web:c635e6f4ae490587f9ec6a" };
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 const me = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -93,16 +195,23 @@ const isOwner = !!(me && (me.username || "").toLowerCase() === "zoha742");
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let USERS = {}, JOINS = {}, query = "", timer;
-
 const flag = cc => cc && cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : "🌍";
 const fmt = ts => ts ? new Date(ts).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "-";
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9_]/g, "");
+const toArr = v => Array.isArray(v) ? v : String(v || "").split(/[\s,]+/);
+const errText = e => /permission/i.test(String((e && (e.code || e.message)) || "")) ? "Not allowed. Sign in with the owner account." : "Something went wrong. Check your internet and try again.";
+const LET = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const SPD = ["Bank", "Shop", "Bird", "Job", "AI", "Bet Site", "6 Letter", "Crypto"];
 
+let USERS = {}, JOINS = {}, STORE = {}, TRASH = {}, SETT = {};
+let query = "", fb = null, authUser = null, shownN = 60, tab = 1, started = false, pend = null, pt;
+
+// ---------------- Users ----------------
 function rows() {
   return Object.entries(USERS).map(([k, u]) => Object.assign({ key: k }, u, { joined: JOINS[k] || null }))
     .sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
 }
-function render() {
+function renderUsers() {
   const all = rows();
   const day = new Date(); day.setHours(0, 0, 0, 0);
   const d0 = day.getTime(), w0 = d0 - 6 * 86400000;
@@ -110,6 +219,9 @@ function render() {
   $("#s2").textContent = all.filter(r => r.joined && r.joined >= d0).length;
   $("#s3").textContent = all.filter(r => r.joined && r.joined >= w0).length;
   $("#s4").textContent = all.filter(r => r.sharedContact).length;
+  const sv = Object.values(STORE).filter(v => v && v.s);
+  $("#s5").textContent = sv.length;
+  $("#s6").textContent = new Set(sv.map(v => v.s)).size;
   const cnt = {};
   all.forEach(r => { const k = (r.userCountry || r.country) ? flag(r.userCc || r.cc) + " " + (r.userCountry || r.country) : ""; if (k) cnt[k] = (cnt[k] || 0) + 1; });
   $("#cc").innerHTML = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `<span class="chip">${esc(k)} <b>${v}</b></span>`).join("");
@@ -120,18 +232,115 @@ function render() {
     return `<div class="glass u" style="animation-delay:${Math.min(i, 12) * 30}ms"><div class="av">${esc(nm.trim().charAt(0).toUpperCase() || "?")}</div><div class="inf"><div class="nm">${esc(nm)}${r.premium ? "<small>Premium</small>" : ""}</div>${r.username ? `<a class="un" href="https://t.me/${esc(r.username)}" target="_blank" rel="noopener">@${esc(r.username)}</a>` : `<span class="un" style="color:var(--mut)">no username</span>`}<div class="meta"><div>Phone: <b>${r.sharedContact ? "shared" : "not shared"}</b></div><div>Country: <b>${flag(r.userCc || r.cc)} ${esc(r.userCountry || r.country || "-")}</b></div><div>Joined: <b>${esc(fmt(r.joined))}</b></div><div>Last seen: <b>${esc(fmt(r.lastSeen))}</b></div><div>Visits: <b>${esc(r.visits || 0)}</b></div><div>Language: <b>${esc(r.lang || "-")}</b></div><div>ID: <b>${esc(r.key)}</b></div></div></div></div>`;
   }).join("") : `<div class="empty">${all.length ? "No match found." : "No one has joined yet."}</div>`;
 }
-async function load() {
+async function loadUsers() {
   try {
     const [u, j] = await Promise.all([fetch(FB + "/users.json").then(r => r.json()), fetch(FB + "/joins.json").then(r => r.json())]);
-    USERS = u || {}; JOINS = j || {}; render();
+    USERS = u || {}; JOINS = j || {}; renderUsers();
   } catch (e) { $("#list").innerHTML = '<div class="empty">Could not load the list. Check your internet and Firebase rules.</div>'; }
 }
+
+// ---------------- Firebase (owner sign-in) ----------------
+async function fbInit() {
+  if (fb) return fb;
+  const base = "https://www.gstatic.com/firebasejs/13.1.0/";
+  const [A, Au, D] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-database.js")]);
+  const app = A.initializeApp(CONFIG);
+  fb = { Au, D, auth: Au.getAuth(app), db: D.getDatabase(app) };
+  return fb;
+}
+async function write(updates) { const F = await fbInit(); await F.D.update(F.D.ref(F.db), updates); }
+
+// ---------------- Shop ----------------
+function seriesList() {
+  const ex = [...new Set(Object.values(STORE).map(v => v && v.s).filter(Boolean))].filter(s => !LET.includes(s) && !SPD.includes(s));
+  return LET.concat(SPD, ex);
+}
+function fillSeries() {
+  const o = seriesList().map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  const a = $("#addSeries"), f = $("#fSeries"), av = a.value, fv = f.value;
+  a.innerHTML = o + '<option value="__new">+ New series</option>';
+  f.innerHTML = '<option value="">All series</option>' + o;
+  if (av) a.value = av; if (fv) f.value = fv;
+}
+function renderShop() {
+  const order = seriesList();
+  const all = Object.entries(STORE).filter(([n, v]) => v && v.s).map(([n, v]) => ({ n, s: v.s, o: v.o || 0 }))
+    .sort((a, b) => (order.indexOf(a.s) - order.indexOf(b.s)) || (a.o - b.o));
+  $("#cnt").textContent = "(" + all.length + ")";
+  const q = $("#sq").value.trim().toLowerCase(), f = $("#fSeries").value;
+  const list = all.filter(r => (!f || r.s === f) && (!q || r.n.includes(q)));
+  $("#shopList").innerHTML = list.slice(0, shownN).map(r => `<div class="srow wrap"><b>@${esc(r.n)}</b><select data-mv="${esc(r.n)}">${order.map(s => `<option ${s === r.s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select><div class="acts2"><button class="sold" data-sold="${esc(r.n)}">Sold</button><button class="rm" data-rm="${esc(r.n)}">Remove</button></div></div>`).join("") || '<div class="empty">Nothing found.</div>';
+  $("#more").hidden = list.length <= shownN;
+  $("#impBox").hidden = !(all.length === 0 && authUser);
+}
+async function loadStore() {
+  try { const j = await fetch(FB + "/store.json", { cache: "no-store" }).then(r => r.json()); STORE = j && typeof j === "object" ? j : {}; }
+  catch (e) { $("#shopMsg").textContent = "Could not load the shop list."; }
+  fillSeries(); renderShop(); renderUsers();
+}
+function backupText() {
+  const by = {};
+  Object.entries(STORE).filter(([n, v]) => v && v.s).sort((a, b) => (a[1].o || 0) - (b[1].o || 0)).forEach(([n, v]) => { (by[v.s] = by[v.s] || []).push(n); });
+  const order = seriesList(), keys = Object.keys(by).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  return "{\n" + keys.map(k => "  " + JSON.stringify(k) + ": " + JSON.stringify(by[k].join(" "))).join(",\n") + "\n}\n";
+}
+
+// ---------------- Removed (trash) ----------------
+async function loadTrash() {
+  try { const F = await fbInit(); const s = await F.D.get(F.D.ref(F.db, "trash")); TRASH = s.val() || {}; }
+  catch (e) { TRASH = {}; $("#trMsg").textContent = errText(e); }
+  renderTrash();
+}
+function renderTrash() {
+  const list = Object.entries(TRASH).map(([n, v]) => Object.assign({ n }, v)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  $("#trCnt").textContent = "(" + list.length + ")";
+  $("#tc").textContent = list.length ? list.length : "";
+  $("#trList").innerHTML = list.length ? list.map(r => `<div class="srow wrap"><b>@${esc(r.n)}</b><span class="tag">${esc(r.s || "")}</span><div class="sub2">${r.r === "sold" ? "Sold" : "Removed"} on ${esc(fmt(r.t))}</div><div class="acts2"><button class="sold" data-rs="${esc(r.n)}">Restore</button><button class="rm" data-df="${esc(r.n)}">Delete forever</button></div></div>`).join("") : '<div class="empty">Nothing removed yet.</div>';
+}
+
+// ---------------- Settings ----------------
+async function loadSettings() {
+  try { const j = await fetch(FB + "/settings.json", { cache: "no-store" }).then(r => r.json()); SETT = j && typeof j === "object" ? j : {}; } catch (e) { SETT = {}; }
+  $("#sBadge").value = SETT.badge || ""; $("#sTitle").value = SETT.title || ""; $("#sText").value = SETT.text || "";
+  $("#sHero").value = SETT.hero || ""; $("#sAdmin").value = SETT.admin || ""; $("#sNotice").value = SETT.notice || "";
+  $("#sOpen").value = SETT.closed ? "closed" : "open"; $("#sClose").value = SETT.closeMsg || "";
+}
+
+// ---------------- Tabs and sign-in ----------------
+function refreshManage() {
+  const m = tab >= 2;
+  $("#authBox").hidden = !(m && !authUser);
+  $("#shopTab").hidden = !(tab === 2 && authUser);
+  $("#trashTab").hidden = !(tab === 3 && authUser);
+  $("#setTab").hidden = !(tab === 4 && authUser);
+  $("#signOut").hidden = !(m && authUser);
+  $("#usersTab").hidden = tab !== 1;
+}
+async function startManage() {
+  if (started) return; started = true;
+  try {
+    const F = await fbInit();
+    F.Au.onAuthStateChanged(F.auth, u => { authUser = u; refreshManage(); renderShop(); if (u) loadTrash(); });
+  } catch (e) { $("#authBox").hidden = false; $("#authErr").textContent = "Could not load Firebase. Check your internet."; }
+}
+function setTab(n) {
+  tab = n;
+  [1, 2, 3, 4].forEach(i => $("#t" + i).classList.toggle("on", i === n));
+  refreshManage();
+  if (n >= 2) startManage();
+  if (n === 2) loadStore();
+  if (n === 3 && authUser) loadTrash();
+  if (n === 4) loadSettings();
+}
+
 if (!isOwner) { $("#lock").hidden = false; }
 else {
-  $("#dash").hidden = false;
-  load(); timer = setInterval(load, 20000);
-  $("#rf").addEventListener("click", load);
-  $("#q").addEventListener("input", e => { query = e.target.value; render(); });
+  $("#mainBox").hidden = false;
+  loadUsers(); loadStore();
+  setInterval(() => { if (tab === 1) loadUsers(); }, 20000);
+  [1, 2, 3, 4].forEach(i => $("#t" + i).addEventListener("click", () => setTab(i)));
+  $("#rf").addEventListener("click", () => { tab === 1 ? loadUsers() : tab === 2 ? loadStore() : tab === 3 ? loadTrash() : loadSettings(); });
+  $("#q").addEventListener("input", e => { query = e.target.value; renderUsers(); });
   $("#csv").addEventListener("click", () => {
     const head = ["Name", "Username", "Country", "Joined", "Last seen", "Visits", "Language", "Premium", "Phone shared", "Telegram ID"];
     const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
@@ -139,6 +348,93 @@ else {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" }));
     a.download = "users.csv"; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  $("#signIn").addEventListener("click", async () => {
+    const em = $("#em").value.trim(), pw = $("#pw").value; $("#authErr").textContent = "";
+    if (!em || !pw) { $("#authErr").textContent = "Enter your email and password."; return; }
+    try { const F = await fbInit(); await F.Au.signInWithEmailAndPassword(F.auth, em, pw); }
+    catch (e) { $("#authErr").textContent = /invalid|wrong|not-found|credential/i.test(e.code || "") ? "Wrong email or password." : "Could not sign in. " + (e.code || ""); }
+  });
+  $("#signOut").addEventListener("click", async () => { const F = await fbInit(); await F.Au.signOut(F.auth); });
+
+  // shop: add
+  $("#addSeries").addEventListener("change", e => { $("#newSeries").hidden = e.target.value !== "__new"; });
+  $("#sq").addEventListener("input", () => { shownN = 60; renderShop(); });
+  $("#fSeries").addEventListener("change", () => { shownN = 60; renderShop(); });
+  $("#more").addEventListener("click", () => { shownN += 60; renderShop(); });
+  $("#addBtn").addEventListener("click", async () => {
+    const msg = $("#addMsg"); msg.textContent = "";
+    let series = $("#addSeries").value; if (series === "__new") series = ($("#newSeries").value || "").trim().slice(0, 30);
+    if (!series) { msg.textContent = "Choose a series."; return; }
+    const names = [...new Set($("#addNames").value.split(/[\s,;]+/).map(norm).filter(Boolean))];
+    if (!names.length) { msg.textContent = "Type at least one username."; return; }
+    const bad = [], dup = [], ok = [];
+    names.forEach(n => { if (!/^[a-z][a-z0-9_]{4,31}$/.test(n)) bad.push(n); else if (STORE[n]) dup.push(n); else ok.push(n); });
+    const extra = (dup.length ? " Already in the shop: " + dup.join(", ") + "." : "") + (bad.length ? " Not valid: " + bad.join(", ") + "." : "");
+    if (!ok.length) { msg.textContent = extra.trim(); return; }
+    const minO = Math.min(0, ...Object.values(STORE).map(v => (v && v.o) || 0));
+    const up = {}; ok.forEach((n, i) => { up["store/" + n] = { s: series, o: minO - ok.length + i }; if (TRASH[n]) up["trash/" + n] = null; });
+    try { await write(up); ok.forEach(n => { delete TRASH[n]; }); $("#addNames").value = ""; msg.textContent = "Added " + ok.length + " to " + series + "." + extra; await loadStore(); renderTrash(); }
+    catch (e) { msg.textContent = errText(e); }
+  });
+  $("#impBtn").addEventListener("click", async () => {
+    const msg = $("#impMsg"); msg.textContent = "Importing...";
+    try {
+      const raw = await fetch("usernames.json?v=" + Date.now()).then(r => r.json());
+      if (raw.Others !== undefined) { raw.Crypto = toArr(raw.Crypto).concat(toArr(raw.Others)); delete raw.Others; }
+      const up = {}; let k = 0;
+      Object.entries(raw).forEach(([s, v]) => toArr(v).map(norm).filter(Boolean).forEach(n => { if (!up["store/" + n] && /^[a-z][a-z0-9_]{3,31}$/.test(n)) up["store/" + n] = { s, o: ++k }; }));
+      await write(up); msg.textContent = "Imported " + Object.keys(up).length + " usernames."; await loadStore();
+    } catch (e) { msg.textContent = errText(e); }
+  });
+
+  // shop: move, sold, remove (goes to Removed)
+  $("#shopList").addEventListener("change", async e => {
+    const n = e.target.dataset.mv; if (!n) return;
+    try { await write({ ["store/" + n + "/s"]: e.target.value }); STORE[n].s = e.target.value; $("#shopMsg").textContent = "Moved @" + n + " to " + e.target.value; renderShop(); }
+    catch (err) { $("#shopMsg").textContent = errText(err); renderShop(); }
+  });
+  $("#shopList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-rm],[data-sold]"); if (!b) return;
+    const n = b.dataset.rm || b.dataset.sold, kind = b.dataset.sold ? "sold" : "removed", key = kind + ":" + n;
+    if (pend !== key) { pend = key; b.textContent = "Sure?"; b.classList.add("sure"); clearTimeout(pt); pt = setTimeout(() => { pend = null; renderShop(); }, 3000); return; }
+    pend = null; clearTimeout(pt);
+    const cur = STORE[n]; if (!cur) return;
+    const rec = { s: cur.s, o: cur.o || 0, t: Date.now(), r: kind };
+    try { await write({ ["store/" + n]: null, ["trash/" + n]: rec }); TRASH[n] = rec; delete STORE[n]; $("#shopMsg").textContent = (kind === "sold" ? "Marked as sold: @" : "Removed @") + n + ". You can find it in Removed."; renderShop(); renderTrash(); renderUsers(); }
+    catch (err) { $("#shopMsg").textContent = errText(err); renderShop(); }
+  });
+  $("#bkCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(backupText()); $("#shopMsg").textContent = "Backup copied."; } catch (e) { $("#shopMsg").textContent = "Could not copy. Try Download backup."; } });
+  $("#bkDown").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([backupText()], { type: "application/json" }));
+    a.download = "usernames-backup.json"; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // removed: restore, delete forever
+  $("#trList").addEventListener("click", async e => {
+    const rs = e.target.closest("[data-rs]"), df = e.target.closest("[data-df]");
+    if (rs) {
+      const n = rs.dataset.rs, t = TRASH[n]; if (!t) return;
+      const minO = Math.min(0, ...Object.values(STORE).map(v => (v && v.o) || 0));
+      try { await write(STORE[n] ? { ["trash/" + n]: null } : { ["trash/" + n]: null, ["store/" + n]: { s: t.s, o: minO - 1 } }); delete TRASH[n]; $("#trMsg").textContent = "Restored @" + n + " to " + t.s + "."; renderTrash(); loadStore(); }
+      catch (err) { $("#trMsg").textContent = errText(err); }
+    } else if (df) {
+      const n = df.dataset.df, key = "del:" + n;
+      if (pend !== key) { pend = key; df.textContent = "Sure?"; df.classList.add("sure"); clearTimeout(pt); pt = setTimeout(() => { pend = null; renderTrash(); }, 3000); return; }
+      pend = null; clearTimeout(pt);
+      try { await write({ ["trash/" + n]: null }); delete TRASH[n]; $("#trMsg").textContent = "Deleted @" + n + " forever."; renderTrash(); }
+      catch (err) { $("#trMsg").textContent = errText(err); }
+    }
+  });
+
+  // settings
+  $("#sSave").addEventListener("click", async () => {
+    const v = id => ($(id).value || "").trim();
+    const o = { badge: v("#sBadge"), title: v("#sTitle"), text: v("#sText"), hero: v("#sHero"), admin: v("#sAdmin").replace(/^@/, "").replace(/[^A-Za-z0-9_]/g, ""), notice: v("#sNotice"), closed: $("#sOpen").value === "closed", closeMsg: v("#sClose") };
+    try { await write({ settings: o }); SETT = o; $("#sMsg").textContent = "Saved. The app shows the new settings the next time it opens."; }
+    catch (e) { $("#sMsg").textContent = errText(e); }
   });
 }
 </script>
