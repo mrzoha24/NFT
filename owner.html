@@ -90,6 +90,7 @@ textarea:focus,select:focus{border-color:var(--acc);outline:none}
 .chs button{font-size:12px;padding:6px 10px;border-radius:20px;background:rgba(31,143,95,.1);color:var(--acc);font-weight:700;border:1px solid rgba(31,143,95,.2)}
 .lnk{color:var(--acc);font-weight:700;text-decoration:underline;font-size:13px}
 .tabs button{font-size:13px}
+.warn{background:#fff3cd;border:1px solid #f0d58a;color:#7a5a00;border-radius:14px;padding:12px 14px;font-size:13px;margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -106,6 +107,7 @@ textarea:focus,select:focus{border-color:var(--acc);outline:none}
   </section>
 
   <section id="mainBox" hidden>
+    <div class="note warn" id="ruleWarn" hidden>Firebase is not ready yet. Open Firebase &gt; Realtime Database &gt; Rules, paste the text of firebase-rules.json and press Publish. Then tap Refresh.</div>
     <div class="tabs"><button id="t1" class="on">User</button><button id="t2">Add NFT</button><button id="t3">Remove NFT<i id="tc"></i></button></div>
 
     <div id="usersTab">
@@ -270,14 +272,18 @@ async function addNft(create) {
 }
 
 // ---------------- Remove NFT ----------------
+async function checkRules() {
+  try { const r = await fetch(FB + "/.json", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ "store/__check": null }) }); $("#ruleWarn").hidden = r.ok; }
+  catch (e) {}
+}
 async function loadTrash() {
-  try { const j = await fetch(FB + "/trash.json", { cache: "no-store" }).then(r => r.json()); TRASH = j && typeof j === "object" ? j : {}; }
+  try { const j = await fetch(FB + "/trash.json", { cache: "no-store" }).then(r => r.json()); TRASH = j && typeof j === "object" && !j.error ? j : {}; if (j && j.error) $("#ruleWarn").hidden = false; }
   catch (e) { TRASH = {}; $("#trMsg").textContent = "Could not load the list. Check your internet."; }
   renderTrash();
 }
 function renderTrash() {
   const q = trQ.trim().toLowerCase();
-  const all = Object.entries(TRASH).map(([n, v]) => Object.assign({ n }, v)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const all = Object.entries(TRASH).filter(([n, v]) => v && typeof v === "object").map(([n, v]) => Object.assign({ n }, v)).sort((a, b) => (b.t || 0) - (a.t || 0));
   $("#tc").textContent = all.length ? all.length : "";
   const list = all.filter(r => !q || r.n.includes(q));
   $("#trList").innerHTML = list.length ? list.map(r => `<div class="srow wrap"><b>@${esc(r.n)}</b><span class="tag">${esc(r.s || "No option")}</span><div class="sub2">Removed on ${esc(fmt(r.t))}</div><div class="acts2"><button class="ib ibk" data-rs="${esc(r.n)}">${BACK} Back</button><button class="ib ibd" data-df="${esc(r.n)}">${BIN} Delete</button></div></div>`).join("") : '<div class="empty">No removed names.</div>';
@@ -295,10 +301,10 @@ function setTab(n) {
 if (!isOwner) { $("#lock").hidden = false; }
 else {
   $("#mainBox").hidden = false;
-  loadUsers(); loadStore(); loadTrash();
+  checkRules(); loadUsers(); loadStore(); loadTrash();
   setInterval(() => { if (tab === 1) loadUsers(); }, 20000);
   [1, 2, 3].forEach(i => $("#t" + i).addEventListener("click", () => setTab(i)));
-  $("#rf").addEventListener("click", () => { tab === 1 ? loadUsers() : tab === 2 ? loadStore() : loadTrash(); });
+  $("#rf").addEventListener("click", () => { checkRules(); tab === 1 ? loadUsers() : tab === 2 ? loadStore() : loadTrash(); });
   $("#q").addEventListener("input", e => { query = e.target.value; renderUsers(); });
   $("#csv").addEventListener("click", () => {
     const head = ["Name", "Username", "Country", "Joined", "Last seen", "Visits", "Language", "Premium", "Phone shared", "Telegram ID"];
