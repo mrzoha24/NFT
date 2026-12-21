@@ -187,7 +187,7 @@ async function load(){
 }
 const clean=a=>[...new Set((Array.isArray(a)?a:String(a||"").split(/[\s,]+/)).map(n=>String(n).toLowerCase().replace(/[^a-z0-9_]/g,"")).filter(Boolean))];
 
-let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800)}
+let tt;function toast(m,ms){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),ms||1800)}
 const furl=n=>"https://fragment.com/username/"+n;
 function card(n,i=0){
   const [c1,c2]=GR[hash(n)%GR.length],w=S.wish.has(n),ic=S.cart.has(n);
@@ -310,7 +310,7 @@ async function ownerRemove(n){
     Object.keys(DATA).forEach(k=>{DATA[k]=DATA[k].filter(x=>x!==n)});
     ALL=ALL.filter(x=>x!==n);S.wish.delete(n);S.cart.delete(n);persist();
     render(false);toast("@"+n+" removed. Find it in Owner > Remove NFT");
-  }catch(e){toast(/permission/i.test(String(e&&(e.code||e.message)))?"Not allowed. Publish the new Firebase rules":"Could not remove. Try again")}
+  }catch(e){toast(/permission/i.test(String(e&&(e.code||e.message)))?"Firebase is not ready. Publish firebase-rules.json in Firebase > Realtime Database > Rules":"Could not remove. Check your internet and try again",6000)}
 }
 function openSheet(n){const s=$("#sheet");$("#shp").innerHTML="If <b>@"+n+"</b> is not in the Fragment list, please contact Admin <b>@"+adm()+"</b>.";const al=document.querySelector("#sheet .adm");if(al){al.href="https://t.me/"+adm();al.textContent="Message @"+adm()}s.classList.add("show");s.setAttribute("aria-hidden","false")}
 function closeSheet(){const s=$("#sheet");s.classList.remove("show");s.setAttribute("aria-hidden","true")}
