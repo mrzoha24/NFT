@@ -262,7 +262,7 @@ async function addNft(create) {
   const names = [...new Set($("#nftName").value.split(/[\s,;]+/).map(norm).filter(Boolean))];
   if (!names.length) { msg.textContent = "Write the username."; return; }
   const bad = [], dup = [], ok = [];
-  names.forEach(n => { if (!/^[a-z][a-z0-9_]{4,31}$/.test(n)) bad.push(n); else if (STORE[n]) dup.push(n); else ok.push(n); });
+  names.forEach(n => { if (!/^[a-z][a-z0-9_]{3,31}$/.test(n)) bad.push(n); else if (STORE[n]) dup.push(n); else ok.push(n); });
   const extra = (dup.length ? " Already in the shop: " + dup.join(", ") + "." : "") + (bad.length ? " Not a valid name: " + bad.join(", ") + "." : "");
   if (!ok.length) { msg.textContent = extra.trim(); return; }
   const minO = Math.min(0, ...Object.values(STORE).map(v => (v && v.o) || 0));
