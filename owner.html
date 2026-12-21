@@ -204,9 +204,12 @@ async function loadUsers() {
 }
 
 // ---------------- Saving (no sign-in) ----------------
-async function api(updates) {
-  const r = await fetch(FB + "/.json", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(updates) });
-  if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "permission denied" : "http " + r.status);
+async function api(obj){
+  try{const r=await fetch(FB+"/.json",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});if(r.ok)return}catch(e){}
+  const keys=Object.keys(obj),st={n:0,denied:0};let i=0;
+  const worker=async()=>{while(i<keys.length){const k=keys[i++],v=obj[k];try{const x=await fetch(FB+"/"+k+".json",v===null?{method:"DELETE"}:{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});if(!x.ok){st.n++;if(x.status===401||x.status===403)st.denied++}}catch(e){st.n++}}};
+  await Promise.all(Array.from({length:Math.min(12,keys.length)},worker));
+  if(st.n)throw new Error(st.denied?"permission denied":"http error");
 }
 
 // ---------------- Shop options (categories) ----------------
